@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Queue Prediction System — AI-powered crowd management and waiting time prediction for hospitals, banks, canteens, and public offices." />
+  <title>Smart Queue Prediction System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- ===== HEADER ===== -->
+    <header class="header" id="header">
+      <h1 class="header__title">⚡ Smart Queue Prediction System</h1>
+      <p class="header__subtitle">Intelligent crowd analysis &amp; waiting time prediction</p>
+      <div class="header__live">
+        <span class="header__live-dot"></span>
+        SYSTEM ACTIVE
+      </div>
+      <div class="header__clock" id="liveClock">--:--:--</div>
+    </header>
+
+    <!-- ===== INPUT PANEL ===== -->
+    <section class="glass-card input-panel" id="inputPanel">
+      <div class="input-panel__title">📊 Queue Parameters</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label for="peopleCount">People in Queue</label>
+          <input type="number" id="peopleCount" min="0" max="500" value="12" placeholder="e.g. 12" />
+        </div>
+        <div class="input-group">
+          <label for="serviceTime">Avg Service Time (min)</label>
+          <input type="number" id="serviceTime" min="1" max="60" value="4" step="0.5" placeholder="e.g. 4" />
+        </div>
+        <div class="input-group">
+          <label for="counterCount">Active Counters</label>
+          <input type="number" id="counterCount" min="1" max="20" value="3" placeholder="e.g. 3" />
+        </div>
+        <div class="input-group">
+          <label for="priorityLevel">Priority Level</label>
+          <select id="priorityLevel">
+            <option value="normal">Normal</option>
+            <option value="senior">Senior Citizen</option>
+            <option value="emergency">Emergency</option>
+          </select>
+        </div>
+        <button class="btn-calculate" id="btnCalculate">⚡ Analyze Queue</button>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD METRICS ===== -->
+    <section class="dashboard-grid" id="dashboard">
+      <div class="glass-card metric-card" id="cardWait">
+        <span class="metric-card__icon">⏱️</span>
+        <div class="metric-card__label">Estimated Waiting Time</div>
+        <div class="metric-card__value" id="valWait">-- min</div>
+        <div class="metric-card__sub" id="subWait">Enter parameters to calculate</div>
+        <div class="progress-container">
+          <div class="progress-bar"><div class="progress-bar__fill" id="barWait" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="glass-card metric-card metric-card--violet" id="cardCrowd">
+        <span class="metric-card__icon">👥</span>
+        <div class="metric-card__label">Crowd Intensity</div>
+        <div class="metric-card__value" id="valCrowd">--</div>
+        <div class="metric-card__sub" id="subCrowd">Waiting for data</div>
+      </div>
+      <div class="glass-card metric-card metric-card--green" id="cardCounter">
+        <span class="metric-card__icon">🏁</span>
+        <div class="metric-card__label">Fastest Counter</div>
+        <div class="metric-card__value" id="valCounter">--</div>
+        <div class="metric-card__sub" id="subCounter">Analyzing counters…</div>
+      </div>
+      <div class="glass-card metric-card metric-card--amber" id="cardPressure">
+        <span class="metric-card__icon">🔥</span>
+        <div class="metric-card__label">Queue Pressure</div>
+        <div class="metric-card__value" id="valPressure">--</div>
+        <div class="metric-card__sub" id="subPressure">Pressure meter</div>
+        <div class="progress-container">
+          <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--amber" id="barPressure" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="glass-card metric-card metric-card--red" id="cardFrustration">
+        <span class="metric-card__icon">😤</span>
+        <div class="metric-card__label">Frustration Score</div>
+        <div class="metric-card__value" id="valFrustration">--</div>
+        <div class="metric-card__sub" id="subFrustration">User frustration index</div>
+        <div class="progress-container">
+          <div class="progress-bar"><div class="progress-bar__fill progress-bar__fill--red" id="barFrustration" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="glass-card metric-card metric-card--pink" id="cardCompletion">
+        <span class="metric-card__icon">✅</span>
+        <div class="metric-card__label">Expected Completion</div>
+        <div class="metric-card__value" id="valCompletion">--:--</div>
+        <div class="metric-card__sub" id="subCompletion">Service completion time</div>
+      </div>
+    </section>
+
+    <!-- ===== CROWD STATUS BAR ===== -->
+    <section class="glass-card crowd-status" id="crowdStatus">
+      <div class="crowd-status__title">📈 Crowd Level Indicator</div>
+      <div class="crowd-bar" id="crowdBar">
+        <div class="crowd-bar__segment crowd-bar__segment--low" data-level="low">🟢 Low</div>
+        <div class="crowd-bar__segment crowd-bar__segment--medium" data-level="medium">🟡 Medium</div>
+        <div class="crowd-bar__segment crowd-bar__segment--high" data-level="high">🟠 High</div>
+        <div class="crowd-bar__segment crowd-bar__segment--critical" data-level="critical">🔴 Critical</div>
+      </div>
+    </section>
+
+    <!-- ===== QUEUE VISUALIZATION ===== -->
+    <section class="glass-card queue-viz" id="queueViz">
+      <div class="queue-viz__title">🎬 Live Queue Simulation</div>
+      <div class="queue-canvas-wrap">
+        <canvas id="queueCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- ===== TOKEN SYSTEM ===== -->
+    <section class="glass-card token-section" id="tokenSection">
+      <div class="token-section__title">🎫 Token Management System</div>
+      <div class="token-actions">
+        <button class="btn-token" id="btnGenToken">🎫 Generate Token</button>
+        <button class="btn-token btn-token--emergency" id="btnEmergencyToken">🚨 Emergency Token</button>
+        <button class="btn-token" id="btnProcessToken">▶️ Process Next</button>
+      </div>
+      <div class="token-display" id="tokenDisplay">
+        <!-- Tokens generated dynamically -->
+      </div>
+    </section>
+
+    <!-- ===== SUGGESTIONS ===== -->
+    <section class="glass-card suggestions" id="suggestionsSection">
+      <div class="suggestions__title">💡 Smart Suggestions</div>
+      <div class="suggestion-list" id="suggestionList">
+        <!-- Suggestions injected dynamically -->
+      </div>
+    </section>
+
+    <!-- ===== TREND ANALYSIS ===== -->
+    <section class="glass-card trend-section" id="trendSection">
+      <div class="trend-section__title">📉 Queue Trend Analysis</div>
+      <div class="queue-canvas-wrap">
+        <canvas id="trendCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- ===== MOTIVATIONAL BANNER ===== -->
+    <div class="glass-card motivational" id="motivational">
+      <p class="motivational__text" id="motivationalText">
+        <span>"</span>Patience is not the ability to wait, but the ability to keep a good attitude while waiting.<span>"</span>
+      </p>
+    </div>
+
+    <!-- ===== DAILY REPORT ===== -->
+    <section class="glass-card report-section" id="reportSection">
+      <div class="report-section__title">📋 Daily Queue Report</div>
+      <div class="report-stats" id="reportStats">
+        <div class="report-stat">
+          <div class="report-stat__value" id="rptTotalServed">0</div>
+          <div class="report-stat__label">Total Served</div>
+        </div>
+        <div class="report-stat">
+          <div class="report-stat__value" id="rptAvgWait">0 min</div>
+          <div class="report-stat__label">Avg Wait</div>
+        </div>
+        <div class="report-stat">
+          <div class="report-stat__value" id="rptPeakHour">--</div>
+          <div class="report-stat__label">Peak Hour</div>
+        </div>
+        <div class="report-stat">
+          <div class="report-stat__value" id="rptEfficiency">--%</div>
+          <div class="report-stat__label">Efficiency</div>
+        </div>
+      </div>
+      <button class="btn-report" id="btnDownloadReport">📥 Download Report</button>
+    </section>
+
+    <!-- ===== CONTROLS ===== -->
+    <div class="controls">
+      <button class="btn-restart" id="btnRestart">🔄 Restart Simulation</button>
+      <button class="btn-reset" id="btnReset">🗑️ Reset All</button>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+      Smart Queue Prediction System &copy; 2026 — Built with ❤️ for smarter waiting.
+    </footer>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+  <script src="simulation.js"></script>
+  <script src="suggestions.js"></script>
+  <script src="reports.js"></script>
+</body>
+</html>
